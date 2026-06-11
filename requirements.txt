@@ -1,0 +1,11 @@
+# Core — no extra dependencies needed for the scheduler itself
+# (pure Python stdlib: asyncio, heapq, hashlib, json, threading, collections)
+
+# Optional — for visualisation and testing
+networkx>=3.0
+matplotlib>=3.7
+pytest>=7.4
+pytest-asyncio>=0.23
+
+# Optional — if you want to profile the scheduler
+tqdm>=4.0

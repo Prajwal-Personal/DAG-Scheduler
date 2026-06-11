@@ -1,0 +1,209 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+/* ─── RESET & FULL-BLEED BASE ─────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;               /* prevent any page-level scroll       */
+  background: #0d1117;
+  color: #e8edf8;
+  font-family: 'IBM Plex Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;               /* keep all scroll inside columns      */
+}
+
+/* ─── SCROLLBAR ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2e3650;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4568;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2e3650 transparent;
+}
+
+/* ─── SELECT OPTIONS ──────────────────────────────────────────────────────── */
+select option {
+  background: #0d1117;
+  color: #e8edf8;
+}
+
+/* ─── TEXT SELECTION ──────────────────────────────────────────────────────── */
+::selection {
+  background: #4fc3f722;
+  color: #e8edf8;
+}
+
+/* ─── ANIMATIONS ──────────────────────────────────────────────────────────── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { filter: brightness(1); }
+  50%       { filter: brightness(1.25); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── RUN BUTTON HOVER ────────────────────────────────────────────────────── */
+.rb {
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.rb:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.rb:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* ─── DASHBOARD ROOT ──────────────────────────────────────────────────────── */
+/* Applied to the outermost <div> returned by App().
+   height:100% + overflow:hidden keeps everything inside the viewport.       */
+.dashboard-root {
+  width: 100%;
+  height: 100%;
+  background: #0d1117;
+  color: #e8edf8;
+  font-family: 'IBM Plex Mono', monospace;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── HEADER ──────────────────────────────────────────────────────────────── */
+.dashboard-header {
+  height: 50px;
+  min-height: 50px;
+  background: #080d16;
+  border-bottom: 1px solid #1a2035;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  flex-shrink: 0;
+}
+
+/* ─── STATS BAR ───────────────────────────────────────────────────────────── */
+.dashboard-statsbar {
+  height: 50px;
+  min-height: 50px;
+  background: #080d16;
+  border-bottom: 1px solid #1a2035;
+  flex-shrink: 0;
+}
+
+/* ─── THREE-COLUMN GRID ───────────────────────────────────────────────────── */
+/*
+  Left  : 18 % (min 200 px)  — pipeline registry / builder
+  Centre: 1fr                — DAG visualiser + log
+  Right : 22 % (min 260 px)  — resource monitor + panels
+*/
+.dashboard-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(200px, 18%) 1fr minmax(260px, 22%);
+  min-height: 0;           /* required so grid children can scroll */
+  overflow: hidden;
+}
+
+/* ─── LEFT PANEL ──────────────────────────────────────────────────────────── */
+.panel-left {
+  border-right: 1px solid #1a2035;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #080d16;
+  min-width: 0;
+}
+
+/* ─── CENTRE PANEL ────────────────────────────────────────────────────────── */
+.panel-centre {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #1a2035;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.panel-centre-dag {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: #0d1117;
+  min-height: 0;
+}
+
+.panel-centre-dag-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 4px;
+}
+
+.panel-centre-log {
+  border-top: 1px solid #1a2035;
+  background: #080d16;
+  flex-shrink: 0;
+}
+
+/* ─── RIGHT PANEL ─────────────────────────────────────────────────────────── */
+.panel-right {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #080d16;
+  min-width: 0;
+}
+
+/* ─── HIDE-SCROLLBAR UTILITY ──────────────────────────────────────────────── */
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

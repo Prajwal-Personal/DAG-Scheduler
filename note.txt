@@ -1,0 +1,3 @@
+python cli.py run --pipeline ml_pipeline --cpus 2 --gpus 1
+python cli.py run --pipeline ml_pipeline --cpus 2 --gpus 1 --parallelism 10 --metrics 2>&1 | Select-String -Pattern "Pipeline Complete|elapsed|cache_stats|metrics" -Context 1,3
+python cli.py run --pipeline ml_pipeline --cpus 2 --gpus 1 --parallelism 10 --metrics

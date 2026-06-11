@@ -1,0 +1,507 @@
+
+<h2 class="sr-only">DAG-based ML Workflow Scheduler — detailed system architecture with interactive layer exploration</h2>
+<style>
+:root{
+  --font-sans: "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Courier New", monospace;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f6f7f9;
+  --color-background-info: #E6F2FF;
+  --color-background-danger: #FFF1F0;
+  --color-background-success: #E6F9EF;
+  --color-border-primary: #d1d5db;
+  --color-border-secondary: #e5e7eb;
+  --color-border-tertiary: #eef2f6;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #374151;
+  --color-text-tertiary: #6b7280;
+  --color-text-info: #0366d6;
+  --color-text-success: #14532d;
+  --border-radius-lg: 12px;
+  --border-radius-md: 8px;
+}
+
+/* Basic SVG painting rules so the diagram shows colors by default */
+svg rect{fill:var(--color-background-secondary);stroke:var(--color-border-tertiary)}
+svg .th{fill:var(--color-text-primary);font-size:13px}
+svg .ts{fill:var(--color-text-tertiary);font-size:11px}
+svg .c-purple rect{fill:#F3E8FF;stroke:#D6BBFF}
+svg .c-teal rect{fill:#E6FFFA;stroke:#BEEAD6}
+svg .c-amber rect{fill:#FFF7ED;stroke:#FAD9A5}
+svg .c-coral rect{fill:#FFF1F0;stroke:#FBC4C9}
+svg .c-green rect{fill:#ECFDF5;stroke:#BBF7D0}
+svg .c-gray rect{fill:#F3F4F6;stroke:#E5E7EB}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.arch-wrap{padding:1rem 0}
+.layer-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
+.ln-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s;font-family:var(--font-sans)}
+.ln-btn.active,.ln-btn:hover{background:var(--color-background-primary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.ln-btn.active{font-weight:500}
+.layer-panel{display:none;animation:fadeIn .2s ease}
+.layer-panel.visible{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.section-label{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:8px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card-body{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-right:4px;margin-top:4px}
+.tag-blue{background:var(--color-background-info);color:var(--color-text-info)}
+.tag-amber{background:#FAEEDA;color:#854F0B}
+.tag-red{background:var(--color-background-danger);color:var(--color-text-danger)}
+.tag-green{background:var(--color-background-success);color:var(--color-text-success)}
+.tag-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.badge{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.badge-warn{background:#FAEEDA;color:#633806}
+.badge-new{background:#EAF3DE;color:#3B6D11}
+.badge-fix{background:var(--color-background-info);color:var(--color-text-info)}
+.flow-row{display:flex;align-items:stretch;gap:0;margin:8px 0}
+.flow-node{flex:1;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);padding:8px 10px;font-size:12px;color:var(--color-text-secondary);position:relative;border-radius:0}
+.flow-node:first-child{border-radius:var(--border-radius-md) 0 0 var(--border-radius-md)}
+.flow-node:last-child{border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.flow-node .fn-title{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.flow-arr{display:flex;align-items:center;padding:0 2px;color:var(--color-text-tertiary);font-size:14px}
+.code-block{font-family:var(--font-mono);font-size:11px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;color:var(--color-text-secondary);line-height:1.7;margin:8px 0}
+.kw{color:var(--color-text-info)}
+.str{color:var(--color-text-success)}
+.comment{color:var(--color-text-tertiary)}
+.change-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.change-row:last-child{border-bottom:none}
+.change-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.ci-new{background:#EAF3DE;color:#3B6D11}
+.ci-fix{background:var(--color-background-info);color:var(--color-text-info)}
+.ci-warn{background:#FAEEDA;color:#633806}
+.change-text{font-size:13px;color:var(--color-text-secondary);line-height:1.5}
+.change-text strong{color:var(--color-text-primary);font-weight:500}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center}
+.metric-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.metric-label{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.phase-steps{display:flex;flex-direction:column;gap:6px}
+.phase-step{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)}
+.phase-num{width:24px;height:24px;border-radius:50%;background:var(--color-background-info);color:var(--color-text-info);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.phase-content{flex:1}
+.phase-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.phase-desc{font-size:12px;color:var(--color-text-secondary);margin-top:2px;line-height:1.5}
+.arch-svg-wrap{margin:10px 0;border-radius:var(--border-radius-lg);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+</style>
+
+<div class="arch-wrap">
+  <div class="section-label">System Architecture — DAG-based ML Workflow Scheduler</div>
+  <div class="layer-nav">
+    <button class="ln-btn active" onclick="show('overview', this)">Overview</button>
+    <button class="ln-btn" onclick="show('datastructs', this)">Data structures</button>
+    <button class="ln-btn" onclick="show('scheduler', this)">Scheduler engine</button>
+    <button class="ln-btn" onclick="show('cache', this)">Cache layer</button>
+    <button class="ln-btn" onclick="show('changes', this)">Required changes</button>
+    <button class="ln-btn" onclick="show('phases', this)">Build phases</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="panel-overview" class="layer-panel visible">
+    <div class="arch-svg-wrap">
+      <svg width="100%" viewBox="0 0 680 520" role="img">
+        <title>System architecture overview — DAG ML scheduler</title>
+        <desc>Five horizontal layers: input, DAG engine, scheduler core, execution, and output</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- Layer labels left -->
+        <text class="ts" x="52" y="76" text-anchor="middle" dominant-baseline="central">Input</text>
+        <text class="ts" x="52" y="170" text-anchor="middle" dominant-baseline="central">DAG</text>
+        <text class="ts" x="52" y="288" text-anchor="middle" dominant-baseline="central">Scheduler</text>
+        <text class="ts" x="52" y="390" text-anchor="middle" dominant-baseline="central">Execution</text>
+        <text class="ts" x="52" y="472" text-anchor="middle" dominant-baseline="central">Output</text>
+
+        <!-- Layer 1: Input -->
+        <g class="c-gray">
+          <rect x="80" y="46" width="560" height="56" rx="8" stroke-width="0.5"/>
+          <text class="th" x="310" y="70" text-anchor="middle" dominant-baseline="central">Workflow definition</text>
+          <text class="ts" x="310" y="86" text-anchor="middle" dominant-baseline="central">Task nodes + dependency edges (user-defined DAG)</text>
+        </g>
+
+        <!-- Arrow down -->
+        <line x1="310" y1="102" x2="310" y2="126" class="arr" marker-end="url(#arr)" stroke="var(--color-border-secondary)"/>
+
+        <!-- Layer 2: DAG Engine — 3 boxes -->
+        <g class="c-purple">
+          <rect x="80" y="128" width="164" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="162" y="158" text-anchor="middle" dominant-baseline="central">Adjacency list</text>
+          <text class="ts" x="162" y="176" text-anchor="middle" dominant-baseline="central">upstream / downstream sets</text>
+        </g>
+        <g class="c-purple">
+          <rect x="258" y="128" width="164" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="340" y="158" text-anchor="middle" dominant-baseline="central">In-degree map</text>
+          <text class="ts" x="340" y="176" text-anchor="middle" dominant-baseline="central">Tracks unsatisfied deps</text>
+        </g>
+        <g class="c-purple">
+          <rect x="436" y="128" width="204" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="538" y="158" text-anchor="middle" dominant-baseline="central">Node metadata store</text>
+          <text class="ts" x="538" y="176" text-anchor="middle" dominant-baseline="central">status · resource · cost · cache_key</text>
+        </g>
+
+        <!-- Arrow down center -->
+        <line x1="310" y1="200" x2="310" y2="228" class="arr" marker-end="url(#arr)" stroke="var(--color-border-secondary)"/>
+
+        <!-- Layer 3: Scheduler core — 4 boxes -->
+        <g class="c-teal">
+          <rect x="80" y="230" width="118" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="139" y="258" text-anchor="middle" dominant-baseline="central">Ready queue</text>
+          <text class="ts" x="139" y="276" text-anchor="middle" dominant-baseline="central">Min-heap, priority</text>
+        </g>
+        <g class="c-teal">
+          <rect x="208" y="230" width="118" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="267" y="258" text-anchor="middle" dominant-baseline="central">Heuristic fn</text>
+          <text class="ts" x="267" y="276" text-anchor="middle" dominant-baseline="central">w1·res + w2·cost − w3·cache</text>
+        </g>
+        <g class="c-teal">
+          <rect x="336" y="230" width="118" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="395" y="258" text-anchor="middle" dominant-baseline="central">Resource state</text>
+          <text class="ts" x="395" y="276" text-anchor="middle" dominant-baseline="central">CPU / GPU counters</text>
+        </g>
+        <g class="c-amber">
+          <rect x="464" y="230" width="176" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="552" y="258" text-anchor="middle" dominant-baseline="central">Cache index</text>
+          <text class="ts" x="552" y="276" text-anchor="middle" dominant-baseline="central">HashMap + LRU eviction</text>
+        </g>
+
+        <!-- Arrow down center -->
+        <line x1="310" y1="302" x2="310" y2="330" class="arr" marker-end="url(#arr)" stroke="var(--color-border-secondary)"/>
+
+        <!-- Layer 4: Execution -->
+        <g class="c-coral">
+          <rect x="80" y="332" width="200" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="180" y="360" text-anchor="middle" dominant-baseline="central">Worker pool</text>
+          <text class="ts" x="180" y="378" text-anchor="middle" dominant-baseline="central">CPU workers / GPU workers</text>
+        </g>
+        <g class="c-coral">
+          <rect x="294" y="332" width="166" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="377" y="360" text-anchor="middle" dominant-baseline="central">Task executor</text>
+          <text class="ts" x="377" y="378" text-anchor="middle" dominant-baseline="central">Run · retry · timeout</text>
+        </g>
+        <g class="c-coral">
+          <rect x="474" y="332" width="166" height="72" rx="8" stroke-width="0.5"/>
+          <text class="th" x="557" y="360" text-anchor="middle" dominant-baseline="central">Event bus</text>
+          <text class="ts" x="557" y="378" text-anchor="middle" dominant-baseline="central">Completion callbacks</text>
+        </g>
+
+        <!-- Arrow down center -->
+        <line x1="310" y1="404" x2="310" y2="432" class="arr" marker-end="url(#arr)" stroke="var(--color-border-secondary)"/>
+
+        <!-- Layer 5: Output -->
+        <g class="c-green">
+          <rect x="80" y="434" width="164" height="56" rx="8" stroke-width="0.5"/>
+          <text class="th" x="162" y="462" text-anchor="middle" dominant-baseline="central">Execution log</text>
+        </g>
+        <g class="c-green">
+          <rect x="258" y="434" width="164" height="56" rx="8" stroke-width="0.5"/>
+          <text class="th" x="340" y="462" text-anchor="middle" dominant-baseline="central">Metrics &amp; stats</text>
+        </g>
+        <g class="c-green">
+          <rect x="436" y="434" width="204" height="56" rx="8" stroke-width="0.5"/>
+          <text class="th" x="538" y="462" text-anchor="middle" dominant-baseline="central">DAG visualisation</text>
+        </g>
+
+        <!-- Feedback arrow from Event bus back to Scheduler -->
+        <path d="M640 368 L652 368 L652 266 L640 266" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text class="ts" x="659" y="318" text-anchor="start" dominant-baseline="central" style="font-size:10px">feedback</text>
+      </svg>
+    </div>
+    <div class="metric-row">
+      <div class="metric"><div class="metric-val">7</div><div class="metric-label">pipeline tasks</div></div>
+      <div class="metric"><div class="metric-val">O(log n)</div><div class="metric-label">queue ops</div></div>
+      <div class="metric"><div class="metric-val">O(1)</div><div class="metric-label">node lookup</div></div>
+      <div class="metric"><div class="metric-val">4</div><div class="metric-label">build phases</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-info-circle" aria-hidden="true"></i> Architecture summary</div>
+      <div class="card-body">The system has five horizontal layers: the user defines a DAG (tasks + edges), which is ingested by the DAG engine into adjacency lists and an in-degree map. The scheduler core maintains a priority min-heap, a resource state model, and a cache index. Tasks flow to a worker pool; completion events feed back into the scheduler to unblock downstream nodes. Outputs include execution logs, timing metrics, and an optional live DAG visualisation.</div>
+    </div>
+  </div>
+
+  <!-- DATA STRUCTURES -->
+  <div id="panel-datastructs" class="layer-panel">
+    <div class="two-col">
+      <div>
+        <div class="section-label">Node schema</div>
+        <div class="code-block">
+<span class="kw">class</span> Node:<br>
+&nbsp;&nbsp;id: <span class="str">str</span><br>
+&nbsp;&nbsp;upstream: <span class="str">Set[str]</span><br>
+&nbsp;&nbsp;downstream: <span class="str">Set[str]</span><br>
+&nbsp;&nbsp;in_degree: <span class="str">int</span><br>
+&nbsp;&nbsp;resource: <span class="str">Enum</span> <span class="comment"># CPU|GPU|MIXED</span><br>
+&nbsp;&nbsp;cost_estimate: <span class="str">float</span><br>
+&nbsp;&nbsp;cache_key: <span class="str">Optional[str]</span><br>
+&nbsp;&nbsp;status: <span class="str">Enum</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># PENDING→READY→RUNNING</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># →DONE|FAILED|SKIPPED</span><br>
+&nbsp;&nbsp;retry_count: <span class="str">int</span> <span class="comment"># ← add</span><br>
+&nbsp;&nbsp;timeout_s: <span class="str">float</span> <span class="comment"># ← add</span><br>
+&nbsp;&nbsp;priority_override: <span class="str">int</span> <span class="comment"># ← add</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">DAG container</div>
+        <div class="code-block">
+<span class="kw">class</span> DAG:<br>
+&nbsp;&nbsp;nodes: <span class="str">Dict[str, Node]</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># O(1) average access</span><br>
+&nbsp;&nbsp;ready_queue: <span class="str">MinHeap</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># keyed by heuristic score</span><br>
+&nbsp;&nbsp;running_set: <span class="str">Set[str]</span><br>
+&nbsp;&nbsp;cache_index: <span class="str">CacheIndex</span><br>
+&nbsp;&nbsp;resource_state: <span class="str">ResourceState</span><br>
+&nbsp;&nbsp;<span class="comment"># --- add below ---</span><br>
+&nbsp;&nbsp;critical_path: <span class="str">List[str]</span><br>
+&nbsp;&nbsp;event_listeners: <span class="str">List[Fn]</span><br>
+&nbsp;&nbsp;execution_log: <span class="str">List[Event]</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:12px">Task status lifecycle</div>
+    <div class="flow-row">
+      <div class="flow-node"><div class="fn-title">PENDING</div>deps unmet</div>
+      <div class="flow-arr">→</div>
+      <div class="flow-node"><div class="fn-title">READY</div>in_degree = 0</div>
+      <div class="flow-arr">→</div>
+      <div class="flow-node"><div class="fn-title">RUNNING</div>dispatched</div>
+      <div class="flow-arr">→</div>
+      <div class="flow-node"><div class="fn-title">DONE</div>success</div>
+    </div>
+    <div class="flow-row" style="margin-top:4px">
+      <div class="flow-node" style="flex:0;min-width:120px"><div class="fn-title">SKIPPED</div>cache hit</div>
+      <div class="flow-arr"></div>
+      <div class="flow-node" style="flex:0;min-width:120px"><div class="fn-title">FAILED</div>error</div>
+      <div class="flow-arr"></div>
+      <div class="flow-node" style="flex:0;min-width:120px"><div class="fn-title">RETRYING</div>← add</div>
+    </div>
+    <div class="section-label" style="margin-top:14px">Complexity at a glance</div>
+    <div class="three-col">
+      <div class="card">
+        <div class="card-title">Node lookup</div>
+        <div class="card-body">Hash map → O(1) average. Use string IDs as keys; collisions negligible for pipeline sizes.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Queue ops</div>
+        <div class="card-body">Binary min-heap → O(log n) push and pop. Re-score on resource change: O(n) heapify, acceptable for n &lt; 10 000.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Edge ops</div>
+        <div class="card-body">Upstream/downstream as hash sets → O(1) add, remove, and membership test per edge.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULER ENGINE -->
+  <div id="panel-scheduler" class="layer-panel">
+    <div class="section-label">Scheduling loop — step by step</div>
+    <div class="arch-svg-wrap">
+      <svg width="100%" viewBox="0 0 680 360" role="img">
+        <title>Scheduler main loop flowchart</title>
+        <desc>Decision flowchart for each scheduler iteration</desc>
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Start -->
+        <g class="c-gray"><rect x="260" y="20" width="160" height="40" rx="20" stroke-width="0.5"/><text class="th" x="340" y="40" text-anchor="middle" dominant-baseline="central">Scheduler tick</text></g>
+        <line x1="340" y1="60" x2="340" y2="80" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+        <!-- Queue empty? -->
+        <g class="c-purple"><rect x="240" y="82" width="200" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="101" text-anchor="middle" dominant-baseline="central">Queue empty?</text><text class="ts" x="340" y="118" text-anchor="middle" dominant-baseline="central">+ no running tasks?</text></g>
+        <!-- Yes → done -->
+        <line x1="440" y1="104" x2="540" y2="104" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+        <text class="ts" x="488" y="98" text-anchor="middle">Yes</text>
+        <g class="c-green"><rect x="540" y="82" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="595" y="104" text-anchor="middle" dominant-baseline="central">Done ✓</text></g>
+        <!-- No → peek -->
+        <line x1="340" y1="126" x2="340" y2="148" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+        <text class="ts" x="352" y="140">No</text>
+        <g class="c-teal"><rect x="220" y="150" width="240" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="169" text-anchor="middle" dominant-baseline="central">Peek top task</text><text class="ts" x="340" y="185" text-anchor="middle" dominant-baseline="central">Compute/check heuristic score</text></g>
+        <line x1="340" y1="194" x2="340" y2="214" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+        <!-- Cache hit? -->
+        <g class="c-amber"><rect x="220" y="216" width="240" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="235" text-anchor="middle" dominant-baseline="central">Cache hit?</text><text class="ts" x="340" y="251" text-anchor="middle" dominant-baseline="central">Check cache_index by cache_key</text></g>
+        <!-- Yes → skip -->
+        <line x1="460" y1="238" x2="544" y2="238" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+        <text class="ts" x="500" y="232" text-anchor="middle">Yes</text>
+        <g class="c-green"><rect x="544" y="216" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="599" y="234" text-anchor="middle" dominant-baseline="central">Mark SKIPPED</text><text class="ts" x="599" y="250" text-anchor="middle" dominant-baseline="central">update children</text></g>
+        <!-- No → resource -->
+        <line x1="340" y1="260" x2="340" y2="280" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+        <text class="ts" x="352" y="273">No</text>
+        <g class="c-coral"><rect x="170" y="282" width="200" height="44" rx="8" stroke-width="0.5"/><text class="th" x="270" y="301" text-anchor="middle" dominant-baseline="central">Resources free?</text><text class="ts" x="270" y="317" text-anchor="middle" dominant-baseline="central">CPU / GPU available?</text></g>
+        <!-- Yes → dispatch -->
+        <line x1="370" y1="304" x2="458" y2="304" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+        <text class="ts" x="412" y="298" text-anchor="middle">Yes</text>
+        <g class="c-blue"><rect x="458" y="282" width="172" height="44" rx="8" stroke-width="0.5"/><text class="th" x="544" y="301" text-anchor="middle" dominant-baseline="central">Dispatch to worker</text><text class="ts" x="544" y="317" text-anchor="middle" dominant-baseline="central">pop queue, mark RUNNING</text></g>
+        <!-- No → wait arrow back -->
+        <path d="M170 304 L100 304 L100 238 L220 238" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5" stroke-dasharray="4 3" marker-end="url(#arr2)"/>
+        <text class="ts" x="84" y="270" text-anchor="middle" style="font-size:10px">No / wait</text>
+      </svg>
+    </div>
+    <div class="section-label" style="margin-top:12px">Heuristic priority score</div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-math-function" aria-hidden="true"></i> score = w₁ · resource_penalty + w₂ · cost_estimate − w₃ · cache_gain</div>
+      <div class="card-body" style="margin-top:8px">
+        <span class="tag tag-blue">w₁ · resource_penalty</span> high when the required resource type (GPU/CPU) is currently scarce — promotes tasks that can use what's available<br>
+        <span class="tag tag-amber">w₂ · cost_estimate</span> run expensive tasks earlier to reduce long-tail latency — weight by critical path distance<br>
+        <span class="tag tag-green">−w₃ · cache_gain</span> subtract a bonus for tasks whose output is heavily reused — incentivises cache-friendly ordering<br><br>
+        <strong>Suggested starting weights:</strong> w₁ = 2.0 · (1 − gpu_utilisation), w₂ = 1.0, w₃ = 1.5
+      </div>
+    </div>
+  </div>
+
+  <!-- CACHE LAYER -->
+  <div id="panel-cache" class="layer-panel">
+    <div class="two-col">
+      <div>
+        <div class="section-label">Cache entry schema</div>
+        <div class="code-block">
+<span class="kw">@dataclass</span><br>
+<span class="kw">class</span> CacheEntry:<br>
+&nbsp;&nbsp;cache_key: <span class="str">str</span><br>
+&nbsp;&nbsp;result_location: <span class="str">str</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># path / S3 URI / blob key</span><br>
+&nbsp;&nbsp;size_bytes: <span class="str">int</span><br>
+&nbsp;&nbsp;created_at: <span class="str">float</span><br>
+&nbsp;&nbsp;last_used_at: <span class="str">float</span><br>
+&nbsp;&nbsp;hit_count: <span class="str">int</span><br>
+&nbsp;&nbsp;ttl_s: <span class="str">Optional[float]</span> <span class="comment"># ← add</span><br>
+&nbsp;&nbsp;invalidated: <span class="str">bool</span> <span class="comment"># ← add</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">CacheIndex implementation</div>
+        <div class="code-block">
+<span class="kw">class</span> CacheIndex:<br>
+&nbsp;&nbsp;_map: <span class="str">Dict[str, CacheEntry]</span><br>
+&nbsp;&nbsp;_lru: <span class="str">OrderedDict</span><br>
+&nbsp;&nbsp;max_entries: <span class="str">int</span><br>
+&nbsp;&nbsp;max_bytes: <span class="str">int</span><br><br>
+&nbsp;&nbsp;<span class="kw">def</span> get(key) → Entry|None:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># O(1) lookup + LRU update</span><br>
+&nbsp;&nbsp;<span class="kw">def</span> put(key, entry):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># evict LRU if over budget</span><br>
+&nbsp;&nbsp;<span class="kw">def</span> invalidate(key):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># mark stale without delete</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:12px">Cache key construction — critical for correctness</div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-key" aria-hidden="true"></i> cache_key components</div>
+      <div class="card-body">
+        <span class="tag tag-blue">data_partition_hash</span>
+        <span class="tag tag-amber">upstream_output_hashes</span>
+        <span class="tag tag-green">code_version / git_sha</span>
+        <span class="tag tag-gray">hyperparameter_hash</span>
+        <span class="tag tag-red">env_flags</span>
+        <br><br>
+        Concatenate + SHA-256 → deterministic 64-char hex key. Change any input → different key → cache miss → fresh execution. This prevents stale cache hits when code or data changes.
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:12px">Eviction policy</div>
+    <div class="three-col">
+      <div class="card"><div class="card-title">LRU eviction</div><div class="card-body">Evict least recently used entry when max_entries or max_bytes is exceeded. Use Python <code>collections.OrderedDict</code> for O(1) move-to-end on every get.</div></div>
+      <div class="card"><div class="card-title">TTL expiry</div><div class="card-body">Each entry carries an optional TTL. A background sweep (or lazy check on get) marks expired entries as invalidated without immediately deleting — allows graceful fallback.</div></div>
+      <div class="card"><div class="card-title">Explicit invalidation</div><div class="card-body">When upstream data changes (new partition, schema shift), call <code>invalidate(key)</code> on all downstream cache entries. Propagate via the DAG's downstream sets.</div></div>
+    </div>
+  </div>
+
+  <!-- REQUIRED CHANGES -->
+  <div id="panel-changes" class="layer-panel">
+    <div class="section-label">Changes and additions needed for a working system</div>
+    <div class="card">
+      <div class="change-row">
+        <div class="change-icon ci-new"><i class="ti ti-plus" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Add RETRYING status + retry_count field.</strong> The current design has FAILED as a terminal state. Real pipelines need configurable retries with exponential back-off. Add <code>retry_count: int</code> and <code>max_retries: int</code> to Node, and a RETRYING status that re-enqueues the task after a delay. <span class="badge badge-new">New</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-new"><i class="ti ti-plus" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Add task timeout enforcement.</strong> Without a <code>timeout_s</code> field and a watchdog timer, a hung GPU task blocks the whole pipeline. The executor must kill the worker process / thread after the timeout and transition the node to FAILED. <span class="badge badge-new">New</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-fix"><i class="ti ti-pencil" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Replace static weights with dynamic heuristic tuning.</strong> The current formula uses fixed w₁, w₂, w₃. These should be recalculated each tick based on live GPU/CPU utilisation so the scheduler adapts when resources become free or scarce. <span class="badge badge-fix">Improve</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-new"><i class="ti ti-plus" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Add critical path pre-computation.</strong> Before scheduling begins, run a topological sort + longest-path calculation (using cost_estimate) to label each node with its critical-path distance. Feed this into the heuristic to prefer critical-path tasks, reducing overall makespan. <span class="badge badge-new">New</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Cache key must include upstream output hashes, not just input data.</strong> If you key only on the raw data partition, a code change in a parent task produces a stale hit. Hash the outputs of every upstream node and include them in the key. <span class="badge badge-warn">Fix</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-new"><i class="ti ti-plus" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Add event bus / callback system.</strong> The scheduler loop must be notified when an async worker completes (success, failure, timeout). Use an asyncio Queue or thread-safe callback list. Without this, the scheduler must poll — wasting CPU and adding latency. <span class="badge badge-new">New</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-fix"><i class="ti ti-pencil" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Serialise DAG state for durability.</strong> An in-memory DAG is lost on crash. Add a simple checkpoint: serialise nodes + their status to JSON or SQLite at each state transition. On restart, replay from the checkpoint and skip DONE/SKIPPED nodes. <span class="badge badge-fix">Improve</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-new"><i class="ti ti-plus" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Add cycle detection on DAG mutation.</strong> When Phase 4 (dynamic DAG updates) is implemented, inserting an edge must run a DFS cycle check before committing — otherwise the scheduler enters an infinite dependency loop. <span class="badge badge-new">New</span></div>
+      </div>
+      <div class="change-row">
+        <div class="change-icon ci-fix"><i class="ti ti-pencil" aria-hidden="true"></i></div>
+        <div class="change-text"><strong>Thread-safe ready_queue access.</strong> If workers complete on different threads and all call decrement_indegree simultaneously, heap pushes race. Wrap the ready_queue with a threading.Lock or use asyncio to serialise all state mutations. <span class="badge badge-fix">Fix</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILD PHASES -->
+  <div id="panel-phases" class="layer-panel">
+    <div class="section-label">Development phases — recommended build order</div>
+    <div class="phase-steps">
+      <div class="phase-step">
+        <div class="phase-num">1</div>
+        <div class="phase-content">
+          <div class="phase-title">Static DAG + topological scheduler</div>
+          <div class="phase-desc">Implement Node and DAG with adjacency lists and in-degree map. Build a BFS/Kahn's-algorithm scheduler that outputs a valid topological order. Print each task as it executes. <strong>Add critical path computation here</strong> — label each node with its longest-path distance using cost_estimate. Validate on the 7-task ML pipeline.</div>
+          <div style="margin-top:6px"><span class="tag tag-blue">hash map nodes</span><span class="tag tag-blue">set-based edges</span><span class="tag tag-blue">BFS topo sort</span><span class="tag tag-green">critical path labels</span></div>
+        </div>
+      </div>
+      <div class="phase-step">
+        <div class="phase-num">2</div>
+        <div class="phase-content">
+          <div class="phase-title">Resource model + priority queue</div>
+          <div class="phase-desc">Add resource, cost_estimate fields. Replace FIFO queue with a min-heap keyed by heuristic score. Add ResourceState (available_cpus, available_gpus). Simulate multiple virtual workers; verify GPU tasks run in parallel with CPU tasks when both resources are free. Add retry_count and timeout_s.</div>
+          <div style="margin-top:6px"><span class="tag tag-amber">min-heap</span><span class="tag tag-amber">heuristic score</span><span class="tag tag-amber">resource state</span><span class="tag tag-green">retry + timeout</span></div>
+        </div>
+      </div>
+      <div class="phase-step">
+        <div class="phase-num">3</div>
+        <div class="phase-content">
+          <div class="phase-title">Cache layer + checkpoint</div>
+          <div class="phase-desc">Implement CacheIndex with hash map + OrderedDict LRU. Add cache_key generation (upstream hashes + code version + data hash). On READY, check cache before dispatching; on hit, mark SKIPPED and propagate in_degree updates. Add TTL and explicit invalidation. <strong>Also add JSON checkpoint</strong> so the scheduler can resume after crash.</div>
+          <div style="margin-top:6px"><span class="tag tag-green">LRU eviction</span><span class="tag tag-green">TTL expiry</span><span class="tag tag-green">key hashing</span><span class="tag tag-green">checkpoint</span></div>
+        </div>
+      </div>
+      <div class="phase-step">
+        <div class="phase-num">4</div>
+        <div class="phase-content">
+          <div class="phase-title">Dynamic DAG updates + event bus</div>
+          <div class="phase-desc">Add APIs to insert/remove nodes and edges at runtime. Every edge insertion must run DFS cycle detection before committing. Replace polling with an asyncio event bus: workers enqueue completion events; the scheduler loop consumes them. Add live DAG visualisation via networkx or matplotlib. Wrap all queue mutations in locks.</div>
+          <div style="margin-top:6px"><span class="tag tag-red">cycle detection</span><span class="tag tag-red">async event bus</span><span class="tag tag-red">thread-safe locks</span><span class="tag tag-red">live viz</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.layer-panel').forEach(p => p.classList.remove('visible'));
+  document.querySelectorAll('.ln-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('visible');
+  if (btn) btn.classList.add('active');
+}
+</script>
