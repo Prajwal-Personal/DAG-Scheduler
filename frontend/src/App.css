@@ -14,9 +14,10 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;               /* prevent any page-level scroll       */
-  background: #0d1117;
-  color: #e8edf8;
+  background: #ffffff;
+  color: #333333;
   font-family: 'IBM Plex Mono', monospace;
+  zoom: 1.15;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -41,30 +42,30 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2e3650;
+  background: #cccccc;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4568;
+  background: #aaaaaa;
 }
 
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2e3650 transparent;
+  scrollbar-color: #cccccc transparent;
 }
 
 /* ─── SELECT OPTIONS ──────────────────────────────────────────────────────── */
 select option {
-  background: #0d1117;
-  color: #e8edf8;
+  background: #ffffff;
+  color: #333333;
 }
 
 /* ─── TEXT SELECTION ──────────────────────────────────────────────────────── */
 ::selection {
-  background: #4fc3f722;
-  color: #e8edf8;
+  background: #007bff33;
+  color: #333333;
 }
 
 /* ─── ANIMATIONS ──────────────────────────────────────────────────────────── */
@@ -102,9 +103,9 @@ select option {
    height:100% + overflow:hidden keeps everything inside the viewport.       */
 .dashboard-root {
   width: 100%;
-  height: 100%;
-  background: #0d1117;
-  color: #e8edf8;
+  height: calc(100vh / 1.15);
+  background: #ffffff;
+  color: #333333;
   font-family: 'IBM Plex Mono', monospace;
   display: flex;
   flex-direction: column;
@@ -115,8 +116,8 @@ select option {
 .dashboard-header {
   height: 50px;
   min-height: 50px;
-  background: #080d16;
-  border-bottom: 1px solid #1a2035;
+  background: #f0f0f0;
+  border-bottom: 1px solid #dddddd;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -128,8 +129,8 @@ select option {
 .dashboard-statsbar {
   height: 50px;
   min-height: 50px;
-  background: #080d16;
-  border-bottom: 1px solid #1a2035;
+  background: #f0f0f0;
+  border-bottom: 1px solid #dddddd;
   flex-shrink: 0;
 }
 
@@ -149,11 +150,11 @@ select option {
 
 /* ─── LEFT PANEL ──────────────────────────────────────────────────────────── */
 .panel-left {
-  border-right: 1px solid #1a2035;
+  border-right: 1px solid #dddddd;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #080d16;
+  background: #f0f0f0;
   min-width: 0;
 }
 
@@ -161,7 +162,7 @@ select option {
 .panel-centre {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #1a2035;
+  border-right: 1px solid #dddddd;
   overflow: hidden;
   min-width: 0;
 }
@@ -170,7 +171,7 @@ select option {
   flex: 1;
   overflow: hidden;
   position: relative;
-  background: #0d1117;
+  background: #ffffff;
   min-height: 0;
 }
 
@@ -184,8 +185,8 @@ select option {
 }
 
 .panel-centre-log {
-  border-top: 1px solid #1a2035;
-  background: #080d16;
+  border-top: 1px solid #dddddd;
+  background: #f0f0f0;
   flex-shrink: 0;
 }
 
@@ -194,7 +195,7 @@ select option {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #080d16;
+  background: #f0f0f0;
   min-width: 0;
 }
 

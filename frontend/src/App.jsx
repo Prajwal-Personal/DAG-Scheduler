@@ -617,11 +617,11 @@ function SI({ val, onChange, placeholder, style = {} }) {
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       style={{
-        background: "#0d1117",
-        border: "1px solid #1e2540",
+        background: "#ffffff",
+        border: "1px solid #dcdcdc",
         borderRadius: 5,
         padding: "5px 8px",
-        color: "#c8cfe8",
+        color: "#222222",
         fontSize: 10,
         fontFamily: "inherit",
         outline: "none",
@@ -637,11 +637,11 @@ function SS({ val, onChange, opts, style = {} }) {
       value={val}
       onChange={(e) => onChange(e.target.value)}
       style={{
-        background: "#0d1117",
-        border: "1px solid #1e2540",
+        background: "#ffffff",
+        border: "1px solid #dcdcdc",
         borderRadius: 5,
         padding: "5px 6px",
-        color: "#c8cfe8",
+        color: "#222222",
         fontSize: 10,
         fontFamily: "inherit",
         outline: "none",
@@ -675,14 +675,14 @@ function ResourceBar({ label, used, total, color }) {
         }}
       >
         <span style={{ color }}>{label}</span>
-        <span style={{ color: "#c8cfe8" }}>
+        <span style={{ color: "#222222" }}>
           {used}/{total}
         </span>
       </div>
       <div
         style={{
           height: 6,
-          background: "#1e2540",
+          background: "#dcdcdc",
           borderRadius: 3,
           overflow: "hidden",
         }}
@@ -706,8 +706,8 @@ function ResourceBar({ label, used, total, color }) {
               width: 10,
               height: 10,
               borderRadius: 2,
-              background: i < used ? color + "33" : "#1e2540",
-              border: `1px solid ${i < used ? color : "#2a3650"}`,
+              background: i < used ? color + "33" : "#dcdcdc",
+              border: `1px solid ${i < used ? color : "#cccccc"}`,
               boxShadow: i < used ? `0 0 4px ${color}44` : "none",
               transition: "all 0.3s",
             }}
@@ -725,7 +725,7 @@ function NodeFact({ l, v, c }) {
         display: "flex",
         justifyContent: "space-between",
         padding: "4px 0",
-        borderBottom: "1px solid #1a2035",
+        borderBottom: "1px solid #e0e0e0",
       }}
     >
       <span
@@ -740,7 +740,7 @@ function NodeFact({ l, v, c }) {
       <span
         style={{
           fontSize: 9,
-          color: c || "#c8cfe8",
+          color: c || "#222222",
           fontFamily: "'IBM Plex Mono',monospace",
           fontWeight: 600,
         }}
@@ -820,7 +820,7 @@ function DAGGraph({
   const onWheel = useCallback((e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-    setZoomValue((z) => Math.min(4, Math.max(0.2, z * delta)));
+    setZoomValue((z) => Math.min(4, Math.max(0.6, z * delta)));
   }, [setZoomValue]);
 
   const onPointerDown = useCallback((e) => {
@@ -869,7 +869,7 @@ function DAGGraph({
           },
           {
             label: "−",
-            action: () => setZoomValue((z) => Math.max(0.2, z / 1.25)),
+            action: () => setZoomValue((z) => Math.max(0.6, z / 1.25)),
           },
           { label: "⊡", action: resetView },
         ].map((btn) => (
@@ -879,10 +879,10 @@ function DAGGraph({
             style={{
               width: 28,
               height: 28,
-              background: "#13192bee",
-              border: "1px solid #2a3650",
+              background: "#f5f5f5ee",
+              border: "1px solid #cccccc",
               borderRadius: 6,
-              color: "#6a8aaa",
+              color: "#335577",
               fontSize: 14,
               lineHeight: 1,
               cursor: "pointer",
@@ -898,8 +898,8 @@ function DAGGraph({
               e.currentTarget.style.color = "#4fc3f7";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "#2a3650";
-              e.currentTarget.style.color = "#6a8aaa";
+              e.currentTarget.style.borderColor = "#cccccc";
+              e.currentTarget.style.color = "#335577";
             }}
           >
             {btn.label}
@@ -978,8 +978,8 @@ function DAGGraph({
             </feMerge>
           </filter>
           <radialGradient id="bgn" cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stopColor="#1a2035" />
-            <stop offset="100%" stopColor="#0d1117" />
+            <stop offset="0%" stopColor="#e0e0e0" />
+            <stop offset="100%" stopColor="#ffffff" />
           </radialGradient>
         </defs>
 
@@ -1294,20 +1294,20 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
         flexDirection: "column",
         height: "100%",
         overflow: "hidden",
-        background: "#111722",
-        borderRight: "1px solid #1e2540",
+        background: "#fafafa",
+        borderRight: "1px solid #dcdcdc",
       }}
     >
-      <div style={{ display: "flex", gap: 4, padding: "10px 12px 8px", borderBottom: "1px solid #1a2035", flexShrink: 0 }}>
-        <button style={{ border: "1px solid #2a3650", background: "#13192bee", color: "#6a8aaa", borderRadius: 6, padding: "5px 9px", fontSize: 9, cursor: "pointer", fontFamily: "inherit" }}>Pipelines</button>
-        <button style={{ border: "1px solid #2a3650", background: "#13192bee", color: "#6a8aaa", borderRadius: 6, padding: "5px 9px", fontSize: 9, cursor: "pointer", fontFamily: "inherit" }}>+ Custom</button>
+      <div style={{ display: "flex", gap: 4, padding: "10px 12px 8px", borderBottom: "1px solid #e0e0e0", flexShrink: 0 }}>
+        <button style={{ border: "1px solid #cccccc", background: "#f5f5f5ee", color: "#335577", borderRadius: 6, padding: "5px 9px", fontSize: 9, cursor: "pointer", fontFamily: "inherit" }}>Pipelines</button>
+        <button style={{ border: "1px solid #cccccc", background: "#f5f5f5ee", color: "#335577", borderRadius: 6, padding: "5px 9px", fontSize: 9, cursor: "pointer", fontFamily: "inherit" }}>+ Custom</button>
       </div>
-      <div style={{ padding: "8px 10px 6px", borderBottom: "1px solid #1a2035", flexShrink: 0 }}>
+      <div style={{ padding: "8px 10px 6px", borderBottom: "1px solid #e0e0e0", flexShrink: 0 }}>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search pipelines…"
-          style={{ width: "100%", background: "#0d1320", border: "1px solid #1e2540", borderRadius: 6, padding: "5px 9px", color: "#c8cfe8", fontSize: 10.5, fontFamily: "inherit", outline: "none" }}
+          style={{ width: "100%", background: "#f0f0f0", border: "1px solid #dcdcdc", borderRadius: 6, padding: "5px 9px", color: "#222222", fontSize: 10.5, fontFamily: "inherit", outline: "none" }}
         />
       </div>
       <div
@@ -1316,7 +1316,7 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
           gap: 3,
           padding: "6px 12px",
           overflowX: "auto",
-          borderBottom: "1px solid #1a2035",
+          borderBottom: "1px solid #e0e0e0",
           flexShrink: 0,
         }}
       >
@@ -1333,7 +1333,7 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
               cursor: "pointer",
               fontFamily: "inherit",
               background: filter === cat ? "#4fc3f718" : "transparent",
-              borderColor: filter === cat ? "#4fc3f7" : "#2a3650",
+              borderColor: filter === cat ? "#4fc3f7" : "#cccccc",
               color: filter === cat ? "#4fc3f7" : "#4a5270",
             }}
           >
@@ -1362,10 +1362,11 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
               key={p.id}
               onClick={() => onSelect(p)}
               style={{
-                background: isA ? p.color + "10" : "#0d1320",
-                border: `1px solid ${isA ? p.color + "55" : "#1e2540"}`,
+                background: isA ? p.color + "10" : "#f0f0f0",
+                border: `1px solid ${isA ? p.color + "55" : "#dcdcdc"}`,
                 borderRadius: 8,
-                padding: "10px 11px",
+                padding: "6px 8px",
+                position: "relative",
                 cursor: "pointer",
                 transition: "all 0.15s",
               }}
@@ -1373,7 +1374,7 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
               <div
                 style={{
                   display: "flex",
-                  alignParagraph: "center",
+                  alignItems: "center",
                   gap: 7,
                   marginBottom: 5,
                 }}
@@ -1399,16 +1400,16 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
                 <div style={{ flex: 1 }}>
                   <div
                     style={{
-                      fontSize: 10.5,
+                      fontSize: 9,
                       fontWeight: 700,
-                      color: isA ? p.color : "#c8cfe8",
+                      color: isA ? p.color : "#222222",
                       fontFamily: "'IBM Plex Mono',monospace",
                     }}
                   >
                     {p.name}
                   </div>
                   <div
-                    style={{ fontSize: 8.5, color: "#4a5270", marginTop: 1 }}
+                    style={{ fontSize: 7.5, color: "#4a5270", marginTop: 1 }}
                   >
                     {p.category}
                     {p.custom ? " · Custom" : ""}
@@ -1417,22 +1418,20 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
                 {isA && (
                   <div
                     style={{
-                      fontSize: 8,
-                      padding: "2px 6px",
-                      borderRadius: 7,
-                      background: p.color + "1a",
-                      color: p.color,
-                      fontFamily: "inherit",
-                      fontWeight: 600,
+                      position: "absolute",
+                      top: 8,
+                      right: 8,
+                      width: 6,
+                      height: 6,
+                      background: "#4fc3f7",
+                      borderRadius: 2,
                     }}
-                  >
-                    ACTIVE
-                  </div>
+                  />
                 )}
               </div>
               <div
                 style={{
-                  fontSize: 9,
+                  fontSize: 7.5,
                   color: "#5a6a8a",
                   lineHeight: 1.5,
                   fontFamily: "'IBM Plex Mono',monospace",
@@ -1456,7 +1455,7 @@ function PipelineRegistry({ registeredPipelines, onSelect, activePipelineId }) {
                   { l: "tasks", v: p.nodes.length, c: "#f0a500" },
                   { l: "edges", v: p.edges.length, c: "#69d991" },
                 ].map((s) => (
-                  <span key={s.l} style={{ fontSize: 8.5, color: "#4a5270" }}>
+                  <span key={s.l} style={{ fontSize: 7, color: "#4a5270" }}>
                     <span style={{ color: s.c }}>{s.v}</span> {s.l}
                   </span>
                 ))}
@@ -1693,13 +1692,13 @@ function PipelineBuilder({ onSave, onCancel }) {
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        background: "#080d16",
+        background: "#f7f7f7",
       }}
     >
       <div
         style={{
           padding: "10px 13px",
-          borderBottom: "1px solid #1a2035",
+          borderBottom: "1px solid #e0e0e0",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -1719,7 +1718,7 @@ function PipelineBuilder({ onSave, onCancel }) {
           onClick={onCancel}
           style={{
             background: "transparent",
-            border: "1px solid #2a3650",
+            border: "1px solid #cccccc",
             color: "#6a7290",
             borderRadius: 5,
             padding: "3px 9px",
@@ -1744,8 +1743,8 @@ function PipelineBuilder({ onSave, onCancel }) {
         {/* Info */}
         <div
           style={{
-            background: "#0d1320",
-            border: "1px solid #1e2540",
+            background: "#f0f0f0",
+            border: "1px solid #dcdcdc",
             borderRadius: 7,
             padding: "9px 11px",
           }}
@@ -1783,8 +1782,8 @@ function PipelineBuilder({ onSave, onCancel }) {
         {/* Nodes */}
         <div
           style={{
-            background: "#0d1320",
-            border: "1px solid #1e2540",
+            background: "#f0f0f0",
+            border: "1px solid #dcdcdc",
             borderRadius: 7,
             padding: "9px 11px",
           }}
@@ -1805,8 +1804,8 @@ function PipelineBuilder({ onSave, onCancel }) {
                   display: "flex",
                   alignItems: "center",
                   gap: 5,
-                  background: "#13192b",
-                  border: "1px solid #1e2540",
+                  background: "#eeeeee",
+                  border: "1px solid #dcdcdc",
                   borderRadius: 5,
                   padding: "5px 7px",
                 }}
@@ -1834,7 +1833,7 @@ function PipelineBuilder({ onSave, onCancel }) {
                   style={{
                     flex: 1,
                     fontSize: 9.5,
-                    color: "#c8cfe8",
+                    color: "#222222",
                     fontFamily: "'IBM Plex Mono',monospace",
                   }}
                 >
@@ -1974,8 +1973,8 @@ function PipelineBuilder({ onSave, onCancel }) {
         {/* Edges */}
         <div
           style={{
-            background: "#0d1320",
-            border: "1px solid #1e2540",
+            background: "#f0f0f0",
+            border: "1px solid #dcdcdc",
             borderRadius: 7,
             padding: "9px 11px",
           }}
@@ -1996,7 +1995,7 @@ function PipelineBuilder({ onSave, onCancel }) {
                   display: "flex",
                   alignItems: "center",
                   gap: 5,
-                  background: "#13192b",
+                  background: "#eeeeee",
                   borderRadius: 5,
                   padding: "4px 7px",
                 }}
@@ -2011,7 +2010,7 @@ function PipelineBuilder({ onSave, onCancel }) {
                 >
                   {e.from}
                 </span>
-                <span style={{ fontSize: 9, color: "#3a4155" }}>→</span>
+                <span style={{ fontSize: 9, color: "#bbbbbb" }}>→</span>
                 <span
                   style={{
                     fontSize: 10,
@@ -2060,7 +2059,7 @@ function PipelineBuilder({ onSave, onCancel }) {
               opts={["—", ...nodes.map((n) => n.id)]}
               style={{ flex: 1 }}
             />
-            <span style={{ fontSize: 9, color: "#3a4155" }}>→</span>
+            <span style={{ fontSize: 9, color: "#bbbbbb" }}>→</span>
             <SS
               val={et}
               onChange={setEt}
@@ -2098,14 +2097,14 @@ function PipelineBuilder({ onSave, onCancel }) {
           )}
         </div>
       </div>
-      <div style={{ padding: "9px 12px", borderTop: "1px solid #1a2035" }}>
+      <div style={{ padding: "9px 12px", borderTop: "1px solid #e0e0e0" }}>
         <button
           onClick={handleSave}
           style={{
             width: "100%",
             background: "linear-gradient(135deg,#f0a500,#ff7eb3)",
             border: "none",
-            color: "#080d16",
+            color: "#f7f7f7",
             borderRadius: 7,
             padding: "9px",
             fontSize: 11,
@@ -2230,11 +2229,11 @@ function GanttChart({ pipeline, nodeStates, elapsedMs, totalMs }) {
                 style={{
                   flex: 1,
                   height: 13,
-                  background: "#13192b",
+                  background: "#eeeeee",
                   borderRadius: 3,
                   position: "relative",
                   overflow: "hidden",
-                  border: "1px solid #1e2540",
+                  border: "1px solid #dcdcdc",
                 }}
               >
                 {left != null && (
@@ -2261,7 +2260,7 @@ function GanttChart({ pipeline, nodeStates, elapsedMs, totalMs }) {
                     top: 0,
                     height: "100%",
                     width: 1,
-                    background: "#ffffff12",
+                    background: "#00000012",
                   }}
                 />
               </div>
@@ -2348,8 +2347,8 @@ function CachePanel({ nodeStates }) {
           <div
             key={s.l}
             style={{
-              background: "#0d1320",
-              border: "1px solid #1e2540",
+              background: "#f0f0f0",
+              border: "1px solid #dcdcdc",
               borderRadius: 6,
               padding: "8px 5px",
               textAlign: "center",
@@ -2384,8 +2383,8 @@ function CachePanel({ nodeStates }) {
           <div
             key={n.id}
             style={{
-              background: "#0d1320",
-              border: `1px solid ${n.cacheHit ? "#bb86fc2a" : "#1e2540"}`,
+              background: "#f0f0f0",
+              border: `1px solid ${n.cacheHit ? "#bb86fc2a" : "#dcdcdc"}`,
               borderRadius: 6,
               padding: "6px 9px",
               display: "flex",
@@ -2500,7 +2499,7 @@ function NodeDetail({ nodeId, nodeStates, pipeline }) {
           style={{
             fontSize: 12,
             fontWeight: 700,
-            color: "#e8edf8",
+            color: "#333333",
             fontFamily: "'IBM Plex Mono',monospace",
           }}
         >
@@ -2514,7 +2513,7 @@ function NodeDetail({ nodeId, nodeStates, pipeline }) {
       <NodeFact
         l="Critical path"
         v={cp.has(nodeId) ? "YES" : "no"}
-        c={cp.has(nodeId) ? "#f0a500" : "#3a4155"}
+        c={cp.has(nodeId) ? "#f0a500" : "#bbbbbb"}
       />
       <NodeFact
         l="Cache"
@@ -2619,7 +2618,7 @@ function NodeDetail({ nodeId, nodeStates, pipeline }) {
           <div
             style={{
               fontSize: 9,
-              color: "#3a4155",
+              color: "#bbbbbb",
               fontFamily: "'IBM Plex Mono',monospace",
             }}
           >
@@ -2657,7 +2656,7 @@ function LogPanel({ logs }) {
         fontSize: 10,
         lineHeight: 1.7,
         scrollbarWidth: "thin",
-        scrollbarColor: "#2e3650 #0d1117",
+        scrollbarColor: "#2e3650 #ffffff",
       }}
     >
       {logs.length === 0 ? (
@@ -2670,7 +2669,7 @@ function LogPanel({ logs }) {
             key={i}
             style={{ display: "flex", gap: 8, alignItems: "baseline" }}
           >
-            <span style={{ color: "#3a4155", flexShrink: 0, fontSize: 8 }}>
+            <span style={{ color: "#bbbbbb", flexShrink: 0, fontSize: 8 }}>
               {log.time}
             </span>
             <span
@@ -2718,7 +2717,7 @@ function StatsBar({ nodeStates, elapsedMs, runIndex, pipeline }) {
         { k: "SKIPPED", c: "#bb86fc", l: "Cached" },
         { k: "RUNNING", c: "#4fc3f7", l: "Running" },
         { k: "READY", c: "#f0a500", l: "Ready" },
-        { k: "PENDING", c: "#3a4155", l: "Pending" },
+        { k: "PENDING", c: "#bbbbbb", l: "Pending" },
       ].map((s) => (
         <div key={s.k} style={{ textAlign: "center" }}>
           <div
@@ -2745,13 +2744,13 @@ function StatsBar({ nodeStates, elapsedMs, runIndex, pipeline }) {
           </div>
         </div>
       ))}
-      <div style={{ width: 1, height: 22, background: "#1e2540" }} />
+      <div style={{ width: 1, height: 22, background: "#dcdcdc" }} />
       <div style={{ textAlign: "center" }}>
         <div
           style={{
             fontSize: 15,
             fontWeight: 700,
-            color: "#e8edf8",
+            color: "#333333",
             fontFamily: "'IBM Plex Mono',monospace",
             lineHeight: 1,
           }}
@@ -3182,7 +3181,7 @@ export default function App() {
               justifyContent: "center",
               fontSize: 13,
               fontWeight: 700,
-              color: "#080d16",
+              color: "#f7f7f7",
             }}
           >
             ◈
@@ -3192,7 +3191,7 @@ export default function App() {
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#e8edf8",
+                color: "#333333",
                 letterSpacing: "0.04em",
               }}
             >
@@ -3213,7 +3212,7 @@ export default function App() {
             style={{
               width: 1,
               height: 22,
-              background: "#1a2035",
+              background: "#e0e0e0",
               margin: "0 4px",
             }}
           />
@@ -3254,7 +3253,7 @@ export default function App() {
                   ? "#4fc3f7"
                   : isDone
                     ? "#69d991"
-                    : "#3a4155",
+                    : "#bbbbbb",
                 animation: isRunning ? "pulse 1.2s infinite" : "none",
                 boxShadow: isRunning
                   ? "0 0 6px #4fc3f7"
@@ -3277,7 +3276,7 @@ export default function App() {
               onClick={reset}
               style={{
                 background: "transparent",
-                border: "1px solid #2a3650",
+                border: "1px solid #cccccc",
                 color: "#6a7290",
                 borderRadius: 5,
                 padding: "4px 10px",
@@ -3298,7 +3297,7 @@ export default function App() {
                 ? "linear-gradient(135deg,#4fc3f722,#bb86fc22)"
                 : "linear-gradient(135deg,#4fc3f7,#bb86fc)",
               border: "none",
-              color: isRunning ? "#6a7a9a" : "#080d16",
+              color: isRunning ? "#6a7a9a" : "#f7f7f7",
               borderRadius: 7,
               padding: "7px 17px",
               fontSize: 10,
@@ -3335,7 +3334,7 @@ export default function App() {
           <div
             style={{
               display: "flex",
-              borderBottom: "1px solid #1a2035",
+              borderBottom: "1px solid #e0e0e0",
               flexShrink: 0,
             }}
           >
@@ -3394,14 +3393,14 @@ export default function App() {
                 left: 0,
                 right: 0,
                 zIndex: 2,
-                background: "linear-gradient(#0d1117e0,transparent)",
+                background: "linear-gradient(#ffffffe0,transparent)",
                 pointerEvents: "none",
               }}
             >
               <span
                 style={{
                   fontSize: 8,
-                  color: "#3a4155",
+                  color: "#bbbbbb",
                   textTransform: "uppercase",
                   letterSpacing: "0.1em",
                 }}
@@ -3428,7 +3427,7 @@ export default function App() {
             <div
               style={{
                 padding: "5px 13px",
-                borderBottom: "1px solid #1a2035",
+                borderBottom: "1px solid #e0e0e0",
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
@@ -3439,7 +3438,7 @@ export default function App() {
                   width: 5,
                   height: 5,
                   borderRadius: "50%",
-                  background: isRunning ? "#4fc3f7" : "#3a4155",
+                  background: isRunning ? "#4fc3f7" : "#bbbbbb",
                   animation: isRunning ? "pulse 1s infinite" : "none",
                 }}
               />
@@ -3454,7 +3453,7 @@ export default function App() {
                 Execution Log
               </span>
               <span
-                style={{ fontSize: 8, color: "#3a4155", marginLeft: "auto" }}
+                style={{ fontSize: 8, color: "#bbbbbb", marginLeft: "auto" }}
               >
                 {normalizedLogs.length} events
               </span>
@@ -3465,13 +3464,13 @@ export default function App() {
 
         {/* RIGHT */}
         <div className="panel-right">
-          <div style={{ borderBottom: "1px solid #1a2035", flexShrink: 0 }}>
+          <div style={{ borderBottom: "1px solid #e0e0e0", flexShrink: 0 }}>
             <ResourceMonitor nodeStates={nodeStates} pipeline={active} />
           </div>
           <div
             style={{
               display: "flex",
-              borderBottom: "1px solid #1a2035",
+              borderBottom: "1px solid #e0e0e0",
               flexShrink: 0,
             }}
           >
